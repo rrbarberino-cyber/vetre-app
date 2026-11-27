@@ -1,0 +1,132 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}</style></head><body>
+<title>Disparo Vetre Fly</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="vetre.js"></script>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: lista única de cartões compactos, agrupados por prioridade, com progresso no topo */
+:root{--bg:#F0F4FA;--card:#FFFFFF;--fg:#0D1F3C;--muted:#4A5B78;--line:#C8D8F0;--accent:#2B4F8A;--accentfg:#FFFFFF;--done:#1E7A4C;--donebg:#E3F2EA;
+--display:"Barlow Condensed",system-ui,sans-serif;--body:"Barlow",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1628;--card:#132440;--fg:#F0F4FA;--muted:#A9BAD6;--line:#24395E;--accent:#4A72B0;--accentfg:#FFFFFF;--done:#6FD3A0;--donebg:#123526;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1628;--card:#132440;--fg:#F0F4FA;--muted:#A9BAD6;--line:#24395E;--accent:#4A72B0;--accentfg:#FFFFFF;--done:#6FD3A0;--donebg:#123526;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.01em;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0}
+.bar{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.bar .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.count{font-family:var(--display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.track{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.fill{height:100%;background:var(--accent);width:0;transition:width .3s}
+.warn{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:600 14px var(--body);border:1px solid var(--line);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:99px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+h2{font-family:var(--display);font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:8px 0 0}
+.list{display:flex;flex-direction:column;gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.c.sent{background:var(--card)}.c.resp{background:var(--donebg);border-color:transparent}.c.sem{opacity:.6}
+.warnc{color:var(--accent)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.nm{font-weight:600;font-size:16px;min-width:0}
+.meta{font-size:13px;color:var(--muted)}
+.msg{font-size:13.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.msg.open{-webkit-line-clamp:unset}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.send{display:inline-flex;align-items:center;justify-content:center;font:600 15px var(--body);background:var(--accent);color:var(--accentfg);text-decoration:none;padding:10px 16px;border-radius:8px;min-width:150px}
+.send:focus-visible,.ghost:focus-visible,.tabs button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.ghost{font:500 14px var(--body);background:transparent;border:1px solid var(--line);color:var(--fg);padding:9px 12px;border-radius:8px;cursor:pointer}
+.tel{font-variant-numeric:tabular-nums;font-weight:600;user-select:all}
+.tag{font-size:12px;font-weight:600;color:var(--done);white-space:nowrap}
+textarea.copy{position:absolute;left:-9999px}
+</style>
+<div class="wrap">
+  <header><h1><a href="./" style="color:inherit;text-decoration:none">‹</a> Disparo de prospecção</h1><p class="sub">Toque em Enviar: o WhatsApp abre com a mensagem pronta. Confira e envie. Depois marque como enviado. Quem não responder aparece na aba Retorno no dia certo.</p></header>
+  <div class="bar"><div class="row"><span class="count" id="cnt">0 de 0</span><span class="warn" id="sync">Carregando...</span><span class="warn">Limite seguro: 25 números novos por dia, 2 a 3 minutos entre envios.</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
+  <div class="tabs" role="group" aria-label="Filtro">
+    <button id="f-todos" aria-pressed="true" data-f="todos">Pendentes</button>
+    <button id="f-Hoje" aria-pressed="false" data-f="Hoje">Hoje</button>
+    <button id="f-Inspeção" aria-pressed="false" data-f="Inspeção">Inspeção</button>
+    <button id="f-Construtora" aria-pressed="false" data-f="Construtora">Construtora</button>
+    <button id="f-retorno" aria-pressed="false" data-f="retorno">Retorno</button>
+    <button id="f-enviados" aria-pressed="false" data-f="enviados">Abordados</button>
+  </div>
+  <div id="out"></div>
+</div>
+<script>
+const D = [];
+const KEY="vetre-disparo-v2";
+let st={};
+function save(){}
+let col=null;
+async function saveOne(id){save();if(!col)return;try{const d=col.doc(String(id));if(st[id])await d.set(st[id]);else await d.delete()}catch(e){document.getElementById("sync").textContent="Não salvou. Confira a internet e toque de novo."}}
+(async()=>{try{const db=await window.claude?.use?.("db");if(!db)return;
+ db.doc("config/leads").onSnapshot(s=>{const v=s.data();if(v&&Array.isArray(v.items)){D.length=0;v.items.forEach(x=>D.push(x));render()}});
+ col=db.collection("disparo");
+ col.onSnapshot(snap=>{const remote={};snap.docs.forEach(d=>{remote[d.id]=d.data()});st=remote;save();render();document.getElementById("sync").textContent="Sincronizado na conta Vetre.";});
+}catch(e){}})();
+const SERV={"Imobiliária":"fotos e vídeo aéreo dos imóveis","Corretor":"fotos e vídeo aéreo dos imóveis","Loteamento":"vídeo aéreo do loteamento","Loteadora":"vídeo aéreo dos loteamentos","Proprietário":"fotos e vídeo aéreo do galpão","Pousada":"vídeo aéreo da pousada","Energia solar":"parceria na inspeção de telhados","Impermeabilização":"parceria no registro aéreo de telhados","Telhados":"parceria no registro aéreo de telhados","Manutenção predial":"parceria na inspeção de coberturas","Administradora":"inspeção de cobertura dos condomínios","Igreja":"inspeção da cobertura do templo","Escola":"inspeção da cobertura do colégio","Construtora":"acompanhamento aéreo das obras","Ex-cliente":"imagens aéreas"};
+const DIA=864e5, R1=2, R2=5;
+function follow(x,n){
+  if(x.kind==="escolher") return n===1?"Fala, Adrógelles! Conseguiu ver minha mensagem? Se aparecer imóvel novo, me chama que eu encaixo na agenda.":"E aí, Adrógelles! Só reforçando: quando tiver imóvel ou terreno pra anunciar, conta comigo pras imagens aéreas.";
+  const sv=SERV[x.tipo]||"imagens aéreas";
+  return n===1?`Oi, tudo bem? Passando para saber se conseguiu ver minha mensagem sobre ${sv}. Se fizer sentido, te mando alguns exemplos de trabalhos que já fiz aqui em São Luís.`
+              :`Oi! Retomo nosso contato sobre ${sv}. Se o momento não for agora, sem problema. Posso te chamar de novo daqui a quanto tempo?`;
+}
+let filt="todos";
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function link(x,msg){const t=encodeURIComponent(msg);return x.kind==="escolher"?"https://wa.me/?text="+t:"https://wa.me/"+x.num+"?text="+t}
+function dias(x){const v=st[x.id];return v?Math.floor((Date.now()-v.t)/DIA):0}
+function retornoDevido(x){const v=st[x.id];if(!v||v.s!=="enviado"||x.kind==="fixo")return 0;const d=dias(x);if(v.f===0&&d>=R1)return 1;if(v.f===1&&d>=R2)return 2;return 0}
+function dataTxt(t){const d=new Date(t);return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}
+function card(x,modo){
+  const v=st[x.id];let act="",tag="",msg=x.msg;
+  if(modo==="retorno"){
+    const n=retornoDevido(x);msg=follow(x,n);
+    act=`<a class="send" href="${link(x,msg)}" target="_blank" rel="noopener">Enviar ${n}º retorno</a><button class="ghost" data-fu="${x.id}" data-n="${n}">Marcar retorno enviado</button><button class="ghost" data-set="respondeu" data-id="${x.id}">Respondeu</button><button class="ghost" data-set="sem" data-id="${x.id}">Sem interesse</button>`;
+    tag=`<span class="tag warnc">Enviado em ${dataTxt(v.t)}</span>`;
+  } else if(!v){
+    if(x.kind==="fixo") act=`<span class="meta">Telefone fixo: ligue para <span class="tel">${esc(x.tel)}</span></span><button class="ghost" data-copy="${x.id}">Copiar roteiro</button><button class="ghost" data-set="enviado" data-id="${x.id}">Liguei</button>`;
+    else act=`<a class="send" href="${link(x,msg)}" target="_blank" rel="noopener">${x.kind==="escolher"?"Enviar (escolher contato)":"Enviar no WhatsApp"}</a><button class="ghost" data-copy="${x.id}">Copiar</button><button class="ghost" data-set="enviado" data-id="${x.id}">Marcar enviado</button>`;
+  } else {
+    const lab={enviado:"Aguardando resposta",respondeu:"Respondeu",sem:"Sem interesse"}[v.s];
+    tag=`<span class="tag">${lab} · ${dataTxt(v.t)}${v.f?` · ${v.f} retorno(s)`:""}</span>`;
+    act=(v.s!=="respondeu"?`<button class="ghost" data-set="respondeu" data-id="${x.id}">Respondeu</button>`:"")+(v.s!=="sem"?`<button class="ghost" data-set="sem" data-id="${x.id}">Sem interesse</button>`:"")+`<button class="ghost" data-set="" data-id="${x.id}">Voltar para pendente</button>`;
+  }
+  const cls=v&&modo!=="retorno"?(v.s==="respondeu"?" resp":v.s==="sem"?" sem":" sent"):"";
+  return `<div class="c${cls}"><div class="top"><div class="nm">${esc(x.nome)}<div class="meta">${esc(x.tipo)}${x.bairro?" · "+esc(x.bairro):""}${x.kind==="wa"?" · "+esc(x.tel):""}</div></div>${tag}</div><div class="msg" data-exp>${esc(msg)}</div><div class="acts">${act}</div></div>`;
+}
+function render(){
+  const total=D.length,n=D.filter(x=>st[x.id]).length,resp=D.filter(x=>st[x.id]&&st[x.id].s==="respondeu").length,due=D.filter(retornoDevido).length;
+  document.getElementById("cnt").textContent=n+" de "+total+" abordados · "+resp+" responderam";
+  document.getElementById("fill").style.width=(100*n/total)+"%";
+  const rb=document.getElementById("f-retorno");rb.textContent="Retorno"+(due?" ("+due+")":"");
+  let h="";
+  if(filt==="retorno"){
+    const it=D.filter(retornoDevido);
+    h=it.length?`<h2>Retornos para hoje</h2><p class="sub">1º retorno após ${R1} dias sem resposta, 2º e último após ${R2} dias. Depois disso, marque sem interesse.</p><div class="list">${it.map(x=>card(x,"retorno")).join("")}</div>`:`<p class="sub">Nenhum retorno pendente hoje. O 1º retorno aparece aqui ${R1} dias depois do envio, se o contato não responder.</p>`;
+  } else {
+    let items;
+    if(filt==="enviados") items=D.filter(x=>st[x.id]);
+    else if(filt==="todos") items=D.filter(x=>!st[x.id]);
+    else items=D.filter(x=>x.g===filt&&!st[x.id]);
+    const groups=[["Hoje","Hoje: corretores, imobiliárias, loteamentos e pousadas"],["Inspeção","Inspeção de cobertura e parcerias"],["Construtora","Construtoras"]];
+    for(const [g,lab] of groups){const it=items.filter(x=>x.g===g);if(!it.length)continue;h+=`<h2>${lab}</h2><div class="list">${it.map(x=>card(x,"")).join("")}</div>`}
+  }
+  document.getElementById("out").innerHTML=h||`<p class="sub">Nada aqui.</p>`;
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-f],[data-set],[data-fu],[data-copy],[data-exp]");if(!t)return;
+  if(t.dataset.f){filt=t.dataset.f;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b===t));render();}
+  else if(t.dataset.set!==undefined){const id=t.dataset.id,s=t.dataset.set;if(!s)delete st[id];else if(st[id]&&s!=="enviado")st[id]={...st[id],s};else st[id]={s,t:Date.now(),f:0};saveOne(id);render();}
+  else if(t.dataset.fu){const v={...st[t.dataset.fu],f:+t.dataset.n,t:Date.now()};st[t.dataset.fu]=v;saveOne(t.dataset.fu);render();}
+  else if(t.dataset.copy){const x=D.find(y=>y.id==t.dataset.copy);const lab=t.textContent;const done=()=>{t.textContent="Copiado";setTimeout(()=>t.textContent=lab,1500)};
+    try{navigator.clipboard.writeText(x.msg).then(done,()=>fallback(x.msg,done))}catch(err){fallback(x.msg,done)}}
+  else if(t.hasAttribute("data-exp")){t.classList.toggle("open")}
+});
+function fallback(txt,done){const a=document.createElement("textarea");a.className="copy";a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){}a.remove()}
+render();
+</script>
+
+</body></html>

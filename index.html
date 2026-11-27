@@ -1,0 +1,60 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"></head><body style="margin:0">
+<title>Painel Vetre Fly</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0D1F3C">
+<link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="vetre.js"></script>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: lançador de uma coluna no celular, grade de cartões no computador, agrupado por rotina */
+:root{--bg:#F0F4FA;--card:#FFFFFF;--fg:#0D1F3C;--muted:#4A5B78;--line:#C8D8F0;--accent:#2B4F8A;--head:#0D1F3C;--headfg:#F0F4FA;
+--display:"Barlow Condensed",system-ui,sans-serif;--body:"Barlow",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1730;--card:#13264A;--fg:#F0F4FA;--muted:#A9BAD6;--line:#24395E;--accent:#4A72B0;--head:#0D1F3C;--headfg:#F0F4FA;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A1730;--card:#13264A;--fg:#F0F4FA;--muted:#A9BAD6;--line:#24395E;--accent:#4A72B0;--head:#0D1F3C;--headfg:#F0F4FA;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.4}
+header{background:var(--head);color:var(--headfg);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:20px}
+.in{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--display);font-weight:700;font-size:32px;letter-spacing:.02em;margin:0;text-transform:uppercase}
+header p{margin:2px 0 0;color:#C8D8F0;font-size:14px}
+main{padding-block:18px 40px;display:flex;flex-direction:column;gap:22px}
+h2{font-family:var(--display);font-weight:600;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+a.it{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--fg);text-decoration:none;min-height:60px;min-width:0}
+a.it:hover{border-color:var(--accent)}
+a.it:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a.it b{font-weight:600;font-size:16px}
+a.it span{font-size:13px;color:var(--muted)}
+a.it.main{border-left:4px solid var(--accent)}
+.foot{font-size:12px;color:var(--muted)}
+</style>
+<header><div class="in"><h1>Vetre Fly</h1><p>Painel de trabalho · tudo em um toque</p></div></header>
+<main class="in">
+<section><h2>Rotina do dia</h2><div class="grid">
+<a class="it main" href="https://calendar.google.com/calendar/r/day" target="_blank" rel="noopener"><b>Agenda</b><span>Google Calendar, tarefas da tarde</span></a>
+<a class="it main" href="disparo.html" ><b>Disparo de prospecção</b><span>Enviar mensagens e retornos</span></a>
+<a class="it main" href="calculadora.html"><b>Calculadora</b><span>Orçamento, propostas e contratos</span></a>
+</div></section>
+<section><h2>Portfólio para mostrar ao cliente</h2><div class="grid">
+<a class="it" href="https://claude.ai/artifact/G8qWf1bYqwAUmeMNAQFjAs" target="_blank" rel="noopener"><b>Obra MCCP</b><span>Tour da inspeção</span></a>
+<a class="it" href="https://claude.ai/artifact/XmwWXxXsvUgyi1RHrhWgJc" target="_blank" rel="noopener"><b>Casa Laranjeiras</b><span>Apresentação de projeto</span></a>
+</div></section>
+<section><h2>Operação</h2><div class="grid">
+<a class="it" href="https://claude.ai/artifact/9sKjnqW9UaW3h2S5KEVpuV" target="_blank" rel="noopener"><b>Pontos de voo</b><span>Repetir fotos no acompanhamento</span></a>
+<a class="it" href="https://claude.ai/artifact/M2wxv58KVT2BCyEjkRufW1" target="_blank" rel="noopener"><b>Fluxo de mapeamento</b><span>Etapas do Metashape</span></a>
+<a class="it" href="https://claude.ai/artifact/4kcigAwJMA3HUz8eLgfXb8" target="_blank" rel="noopener"><b>Checklist WebODM</b><span>Publicar levantamento online</span></a>
+</div></section>
+<section><h2>Arquivos no Drive</h2><div class="grid">
+<a class="it" href="https://drive.google.com/drive/folders/1u2lZwcggW0JByFmft5SY63_K6uUhvUia" target="_blank" rel="noopener"><b>01_VETRE FLY</b><span>Pasta principal</span></a>
+<a class="it" href="https://drive.google.com/drive/folders/1BpQ22hUmpFVavRn1AMnjDeAA7Cy7v99V" target="_blank" rel="noopener"><b>Clientes</b><span>Propostas e entregas</span></a>
+<a class="it" href="https://drive.google.com/drive/folders/1hCKPoHczH3cqxlx8F_po21V04NFsGoH1" target="_blank" rel="noopener"><b>Produtos e scripts</b><span>Metashape, instalador</span></a>
+</div></section>
+<section><h2>Site e presença</h2><div class="grid">
+<a class="it" href="https://claude.ai/artifact/DC5kS1XD1dzcgMerYeC5CC" target="_blank" rel="noopener"><b>Novo site</b><span>Design em andamento</span></a>
+<a class="it" href="https://claude.ai/artifact/MDueU4vq3j9H7SFt7fCufn" target="_blank" rel="noopener"><b>Presença local SLZ</b><span>Google e mapas</span></a>
+</div></section>
+<p class="foot">Portfólio e operação abrem no Claude. Para colocar na tela inicial do celular: abra este painel no navegador, toque em Compartilhar e depois em "Adicionar à Tela de Início".</p>
+</main>
+
+</body></html>
