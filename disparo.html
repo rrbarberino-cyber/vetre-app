@@ -51,10 +51,11 @@ textarea.copy{position:absolute;left:-9999px}
   <div class="bar"><div class="row"><span class="count" id="cnt">0 de 0</span><span class="warn" id="sync">Carregando...</span><span class="warn">Limite seguro: 25 números novos por dia, 2 a 3 minutos entre envios.</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
   <div class="tabs" role="group" aria-label="Filtro">
     <button id="f-todos" aria-pressed="true" data-f="todos">Pendentes</button>
-    <button id="f-Hoje" aria-pressed="false" data-f="Hoje">Hoje</button>
+    <button id="f-Imóveis" aria-pressed="false" data-f="Imóveis">Imóveis</button>
     <button id="f-Inspeção" aria-pressed="false" data-f="Inspeção">Inspeção</button>
     <button id="f-Construtora" aria-pressed="false" data-f="Construtora">Construtora</button>
     <button id="f-Arquitetos" aria-pressed="false" data-f="Arquitetos">Arquitetos</button>
+    <button id="f-fixo" aria-pressed="false" data-f="fixo">Ligações</button>
     <button id="f-retorno" aria-pressed="false" data-f="retorno">Retorno</button>
     <button id="f-enviados" aria-pressed="false" data-f="enviados">Abordados</button>
   </div>
@@ -115,9 +116,11 @@ function render(){
   } else {
     let items;
     if(filt==="enviados") items=D.filter(x=>st[x.id]);
-    else if(filt==="todos") items=D.filter(x=>!st[x.id]);
-    else items=D.filter(x=>x.g===filt&&!st[x.id]);
-    const groups=[["Hoje","Hoje: corretores, imobiliárias, loteamentos e pousadas"],["Inspeção","Inspeção de cobertura e parcerias"],["Construtora","Construtoras"],["Arquitetos","Arquitetos: apresentação de projeto (Vetre IA)"]];
+    else if(filt==="todos") items=D.filter(x=>!st[x.id]&&x.kind!=="fixo");
+    else if(filt==="fixo") items=D.filter(x=>!st[x.id]&&x.kind==="fixo");
+    else items=D.filter(x=>x.g===filt&&!st[x.id]&&x.kind!=="fixo");
+    const groups=[["Imóveis","Imóveis: corretores, imobiliárias, loteamentos e pousadas"],["Inspeção","Inspeção de cobertura e parcerias"],["Construtora","Construtoras"],["Arquitetos","Arquitetos: apresentação de projeto (Vetre IA)"]];
+    if(filt==="fixo")h+=`<p class="sub">Telefones fixos: ligue e use a mensagem como roteiro. Depois toque em Liguei.</p>`;
     for(const [g,lab] of groups){const it=items.filter(x=>x.g===g);if(!it.length)continue;h+=`<h2>${lab}</h2><div class="list">${it.map(x=>card(x,"")).join("")}</div>`}
   }
   document.getElementById("out").innerHTML=h||`<p class="sub">Nada aqui.</p>`;
