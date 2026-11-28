@@ -83,7 +83,7 @@ function follow(x,n){
 let filt="todos";
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function link(x,msg){const t=encodeURIComponent(msg);return x.kind==="escolher"?"https://wa.me/?text="+t:"https://wa.me/"+x.num+"?text="+t}
-function dias(x){const v=st[x.id];return v?Math.floor((Date.now()-v.t)/DIA):0}
+function dias(x){const v=st[x.id];return v?Math.floor((Date.now()-(v.ft||v.t))/DIA):0}
 function retornoDevido(x){const v=st[x.id];if(!v||v.s!=="enviado"||x.kind==="fixo")return 0;const d=dias(x);if(v.f===0&&d>=R1)return 1;if(v.f===1&&d>=R2)return 2;return 0}
 function dataTxt(t){const d=new Date(t);return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}
 function card(x,modo){
@@ -125,8 +125,8 @@ function render(){
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-f],[data-set],[data-fu],[data-copy],[data-exp]");if(!t)return;
   if(t.dataset.f){filt=t.dataset.f;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b===t));render();}
-  else if(t.dataset.set!==undefined){const id=t.dataset.id,s=t.dataset.set;if(!s)delete st[id];else if(st[id]&&s!=="enviado")st[id]={...st[id],s};else st[id]={s,t:Date.now(),f:0};saveOne(id);render();}
-  else if(t.dataset.fu){const v={...st[t.dataset.fu],f:+t.dataset.n,t:Date.now()};st[t.dataset.fu]=v;saveOne(t.dataset.fu);render();}
+  else if(t.dataset.set!==undefined){const id=t.dataset.id,s=t.dataset.set;if(!s)delete st[id];else if(st[id]&&s!=="enviado")st[id]={...st[id],s,r:Date.now()};else st[id]={s,t:Date.now(),f:0};saveOne(id);render();}
+  else if(t.dataset.fu){const v={...st[t.dataset.fu],f:+t.dataset.n,ft:Date.now()};st[t.dataset.fu]=v;saveOne(t.dataset.fu);render();}
   else if(t.dataset.copy){const x=D.find(y=>y.id==t.dataset.copy);const lab=t.textContent;const done=()=>{t.textContent="Copiado";setTimeout(()=>t.textContent=lab,1500)};
     try{navigator.clipboard.writeText(x.msg).then(done,()=>fallback(x.msg,done))}catch(err){fallback(x.msg,done)}}
   else if(t.hasAttribute("data-exp")){t.classList.toggle("open")}
