@@ -54,6 +54,7 @@ textarea.copy{position:absolute;left:-9999px}
     <button id="f-Hoje" aria-pressed="false" data-f="Hoje">Hoje</button>
     <button id="f-Inspeção" aria-pressed="false" data-f="Inspeção">Inspeção</button>
     <button id="f-Construtora" aria-pressed="false" data-f="Construtora">Construtora</button>
+    <button id="f-Arquitetos" aria-pressed="false" data-f="Arquitetos">Arquitetos</button>
     <button id="f-retorno" aria-pressed="false" data-f="retorno">Retorno</button>
     <button id="f-enviados" aria-pressed="false" data-f="enviados">Abordados</button>
   </div>
@@ -71,7 +72,7 @@ async function saveOne(id){save();if(!col)return;try{const d=col.doc(String(id))
  col=db.collection("disparo");
  col.onSnapshot(snap=>{const remote={};snap.docs.forEach(d=>{remote[d.id]=d.data()});st=remote;save();render();document.getElementById("sync").textContent="Sincronizado na conta Vetre.";});
 }catch(e){}})();
-const SERV={"Imobiliária":"fotos e vídeo aéreo dos imóveis","Corretor":"fotos e vídeo aéreo dos imóveis","Loteamento":"vídeo aéreo do loteamento","Loteadora":"vídeo aéreo dos loteamentos","Proprietário":"fotos e vídeo aéreo do galpão","Pousada":"vídeo aéreo da pousada","Energia solar":"parceria na inspeção de telhados","Impermeabilização":"parceria no registro aéreo de telhados","Telhados":"parceria no registro aéreo de telhados","Manutenção predial":"parceria na inspeção de coberturas","Administradora":"inspeção de cobertura dos condomínios","Igreja":"inspeção da cobertura do templo","Escola":"inspeção da cobertura do colégio","Construtora":"acompanhamento aéreo das obras","Ex-cliente":"imagens aéreas"};
+const SERV={"Imobiliária":"fotos e vídeo aéreo dos imóveis","Corretor":"fotos e vídeo aéreo dos imóveis","Loteamento":"vídeo aéreo do loteamento","Loteadora":"vídeo aéreo dos loteamentos","Proprietário":"fotos e vídeo aéreo do galpão","Pousada":"vídeo aéreo da pousada","Energia solar":"parceria na inspeção de telhados","Impermeabilização":"parceria no registro aéreo de telhados","Telhados":"parceria no registro aéreo de telhados","Manutenção predial":"parceria na inspeção de coberturas","Administradora":"inspeção de cobertura dos condomínios","Igreja":"inspeção da cobertura do templo","Escola":"inspeção da cobertura do colégio","Construtora":"acompanhamento aéreo das obras","Arquiteto":"a apresentação interativa do seu projeto","Ex-cliente":"imagens aéreas"};
 const DIA=864e5, R1=2, R2=5;
 function follow(x,n){
   if(x.kind==="escolher") return n===1?"Fala, Adrógelles! Conseguiu ver minha mensagem? Se aparecer imóvel novo, me chama que eu encaixo na agenda.":"E aí, Adrógelles! Só reforçando: quando tiver imóvel ou terreno pra anunciar, conta comigo pras imagens aéreas.";
@@ -116,7 +117,7 @@ function render(){
     if(filt==="enviados") items=D.filter(x=>st[x.id]);
     else if(filt==="todos") items=D.filter(x=>!st[x.id]);
     else items=D.filter(x=>x.g===filt&&!st[x.id]);
-    const groups=[["Hoje","Hoje: corretores, imobiliárias, loteamentos e pousadas"],["Inspeção","Inspeção de cobertura e parcerias"],["Construtora","Construtoras"]];
+    const groups=[["Hoje","Hoje: corretores, imobiliárias, loteamentos e pousadas"],["Inspeção","Inspeção de cobertura e parcerias"],["Construtora","Construtoras"],["Arquitetos","Arquitetos: apresentação de projeto (Vetre IA)"]];
     for(const [g,lab] of groups){const it=items.filter(x=>x.g===g);if(!it.length)continue;h+=`<h2>${lab}</h2><div class="list">${it.map(x=>card(x,"")).join("")}</div>`}
   }
   document.getElementById("out").innerHTML=h||`<p class="sub">Nada aqui.</p>`;
