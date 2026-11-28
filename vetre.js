@@ -33,7 +33,15 @@ const css=`#vlog{position:fixed;inset:0;z-index:999;background:#0D1F3C;display:f
 #vlog button{min-height:46px;border:0;border-radius:8px;background:#2B4F8A;color:#fff;font:600 16px Barlow,sans-serif;cursor:pointer}
 #vlog button.g{background:transparent;color:#2B4F8A;border:1px solid #C8D8F0}
 #vlog p{margin:0;font-size:14px;color:#4A5B78}#vlog .m{color:#1A3461;font-weight:600}
-#vsair{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:50;border:1px solid #C8D8F0;background:#fff;color:#2B4F8A;border-radius:999px;padding:6px 12px;font:600 13px Barlow,sans-serif;cursor:pointer}`;
+#vsair{display:none}`;
+const topcss=`#vtopo{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+#vtopo.flut{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:50}
+#vtopo .vbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;height:40px;min-height:0;margin:0;line-height:1;padding:0 14px;border:1px solid #4A72B0;border-radius:999px;background:transparent;color:#F0F4FA;font:600 14px Barlow,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#vtopo .vbtn span{font-size:20px;line-height:1;margin-top:-2px}
+#vtopo .vbtn:hover{background:#1A3461;border-color:#C8D8F0}
+#vtopo .vbtn:focus-visible{outline:2px solid #C8D8F0;outline-offset:2px}
+@media (max-width:430px){#vtopo{flex-direction:column;align-items:stretch;gap:6px}#vtopo .vbtn{height:36px;padding:0 12px;font-size:13px}header .wrap.top h1{font-size:26px}}
+header .in,header .wrap.top{min-width:0}header .in>div:not(#vtopo),header .wrap.top>div:not(#vtopo){min-width:0}`;
 function showLogin(){
  const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
  const w=document.createElement("div");w.id="vlog";w.innerHTML=`<form><h2>Vetre Fly</h2><p>Acesso restrito.</p>
@@ -54,7 +62,22 @@ sb.auth.getSession().then(({data})=>{
  const s=data.session;
  if(!s||s.user.email!==EMAIL){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",showLogin);else showLogin();return}
  ready(db);
- const b=()=>{const x=document.createElement("button");x.id="vsair";x.textContent="Sair";x.onclick=async()=>{await sb.auth.signOut();location.reload()};document.body.appendChild(x)};
+ const b=()=>{
+  const st=document.createElement("style");st.textContent=topcss;document.head.appendChild(st);
+  const hdr=document.querySelector("header .in, header .wrap.top");
+  const sair=document.createElement("button");sair.type="button";sair.className="vbtn";sair.textContent="Sair";sair.setAttribute("aria-label","Sair da conta");
+  sair.onclick=async()=>{await sb.auth.signOut();location.reload()};
+  const grp=document.createElement("div");grp.id="vtopo";
+  const p=location.pathname.replace(/\/+$/,"");
+  const naHome=p===""||/\/index\.html$/.test(p);
+  if(!naHome){
+   const v=document.createElement("a");v.className="vbtn";v.href="index.html";v.setAttribute("aria-label","Voltar ao painel");
+   v.innerHTML='<span aria-hidden="true">\u2039</span> Voltar';grp.appendChild(v);
+  }
+  grp.appendChild(sair);
+  if(hdr){hdr.appendChild(grp)}
+  else{grp.classList.add("flut");document.body.appendChild(grp)}
+ };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",b);else b();
 });
 })();
