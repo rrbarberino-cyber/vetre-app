@@ -149,6 +149,8 @@ textarea{min-height:80px}
    <div class="row box" id="bx-qf"><div><label class="lbl" for="qf">Fotos manipuladas</label><input id="qf" type="number" min="1" value="10"></div></div></div>
  </section>
 
+ <section class="sec box" id="bx-pac"><h2>Pacote imóvel</h2><div class="row"><div><label class="lbl" for="pacq">Quantidade de imóveis</label><input id="pacq" type="number" min="1" value="1"></div></div><p class="note">Inclui fotos aéreas do imóvel e vídeo curto editado. Desconto por volume a partir de 3 imóveis. Não marque Fotografia nem Filmagem para os mesmos imóveis, o pacote já é foto mais vídeo.</p></section>
+
  <section class="sec box" id="bx-360"><h2>Foto 360°</h2><div class="row"><div><label class="lbl" for="pts">Quantidade de pontos</label><input id="pts" type="number" min="1" value="12"></div></div></section>
 
  <section class="sec box" id="bx-ins"><h2>Inspeção técnica</h2>
@@ -170,7 +172,7 @@ textarea{min-height:80px}
   <p class="sc" id="mapsc" hidden>Acima de 30 ha o mapeamento é sob consulta. Prazo na proposta: até 5 dias úteis após o voo.</p>
  </section>
 
- <section class="sec"><h2>Prazo de entrega</h2><p class="hint">Padrão Vetre: até 48 horas. Com edição de vídeo, até 3 dias, automaticamente. Urgência só é cobrada quando há edição.</p><div class="seg" id="prazo"></div><p class="note" id="prazoTxt"></p></section>
+ <section class="sec"><h2>Prazo de entrega</h2><p class="hint">Padrão Vetre: até 48 horas após o voo. Com edição de vídeo ou Pacote imóvel, até 3 dias após o voo, automaticamente. Urgência só é cobrada quando há edição.</p><div class="seg" id="prazo"></div><p class="note" id="prazoTxt"></p></section>
 
  <section class="sec"><h2>Logística</h2><p class="hint" id="loghint"></p>
   <div class="row"><div><label class="lbl" for="km">KM ida + volta</label><input id="km" type="number" min="0" value="0"></div><div><label class="lbl" for="gas">Gasolina (R$/L)</label><input id="gas" type="number" step="0.01"></div><div><label class="lbl" for="cons">Consumo (km/L)</label><input id="cons" type="number"></div></div>
@@ -209,10 +211,10 @@ const LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAYAAACtWK6eAA
 </script>
 <script>
 {
-const DEF={evento:450,foto:500,film:550,combo:.5,d1:1,d2:1.5,d3:2,d4:3,d5:4,d6:5,vs:200,vi:400,vc:800,ml:15,mm:30,mp:45,v1:.10,v2:.20,v3:.25,f360min:600,f360pt:40,f360lim:20,f360exc:22,if:500,ifx:250,iv:400,ivx:180,icm:.5,ab:450,af:550,av:800,mmin:1200,mha:120,mlim:10,mexc:60,mdt:.3,uf1:80,uf2:150,uv1:150,uv2:300,kmlim:30,gas:6.5,cons:10,mlogp:.2,tmin:.8,ttop:1.3};
+const DEF={pac:650,evento:450,foto:500,film:550,combo:.5,d1:1,d2:1.5,d3:2,d4:3,d5:4,d6:5,vs:200,vi:400,vc:800,ml:15,mm:30,mp:45,v1:.10,v2:.20,v3:.25,f360min:600,f360pt:40,f360lim:20,f360exc:22,if:500,ifx:250,iv:400,ivx:180,icm:.5,ab:450,af:550,av:800,mmin:1200,mha:120,mlim:10,mexc:60,mdt:.3,uf1:80,uf2:150,uv1:150,uv2:300,kmlim:30,gas:6.5,cons:10,mlogp:.2,tmin:.8,ttop:1.3};
 const MAP_SC=30;      /* acima disso, mapeamento é sob consulta (decisão 16) */
 const LAUDO_ON=false; /* repasse de laudo fora da proposta até decisão da 00 Direção */
-const SCH=[["Captação (1 período)",[["evento","Evento / cobertura simples"],["foto","Fotografia aérea"],["film","Filmagem aérea"],["combo","Serviço extra no combo (fração)"]]],["Duração (multiplicador)",[["d2","2 períodos"],["d3","2 dias"],["d4","3 dias"],["d5","4 dias"],["d6","5 dias"]]],["Edição",[["vs","Vídeo simples"],["vi","Vídeo intermediário"],["vc","Vídeo complexo"],["ml","Foto: manipulação leve /un"],["mm","Foto: manipulação média /un"],["mp","Foto: manipulação pesada /un"]]],["Desconto por volume (fração)",[["v1","3 a 5 unidades"],["v2","6 a 9 unidades"],["v3","10 ou mais"]]],["Foto 360°",[["f360min","Mínimo"],["f360pt","Por ponto"],["f360lim","Pontos na faixa cheia"],["f360exc","Por ponto excedente"]]],["Inspeção",[["if","Fotos: 1ª superfície"],["ifx","Fotos: superfície extra"],["iv","Vídeo: 1ª superfície"],["ivx","Vídeo: superfície extra"],["icm","Vídeo no combo (fração)"]]],["Acompanhamento (por visita)",[["ab","Material bruto"],["af","Fotos editadas"],["av","Fotos + vídeo"]]],["Mapeamento",[["mmin","Mínimo"],["mha","Por hectare"],["mlim","Hectares na faixa cheia"],["mexc","Por hectare excedente"],["mdt","Adicional MDT/curvas (fração)"]]],["Urgência",[["uf1","Fotos: 24h"],["uf2","Fotos: mesmo dia"],["uv1","Vídeo: 24h"],["uv2","Vídeo: mesmo dia"]]],["Logística e faixas",[["kmlim","KM livre (ida+volta)"],["gas","Gasolina R$/L"],["cons","Consumo km/L"],["mlogp","Margem logística (fração)"],["tmin","Competitivo (x Justo)"],["ttop","Valorizado (x Justo)"]]]];
+const SCH=[["Captação (1 período)",[["evento","Evento / cobertura simples"],["foto","Fotografia aérea"],["film","Filmagem aérea"],["combo","Serviço extra no combo (fração)"]]],["Pacote imóvel",[["pac","Justo por imóvel (fotos e vídeo curto)"]]],["Duração (multiplicador)",[["d2","2 períodos"],["d3","2 dias"],["d4","3 dias"],["d5","4 dias"],["d6","5 dias"]]],["Edição",[["vs","Vídeo simples"],["vi","Vídeo intermediário"],["vc","Vídeo complexo"],["ml","Foto: manipulação leve /un"],["mm","Foto: manipulação média /un"],["mp","Foto: manipulação pesada /un"]]],["Desconto por volume (fração)",[["v1","3 a 5 unidades"],["v2","6 a 9 unidades"],["v3","10 ou mais"]]],["Foto 360°",[["f360min","Mínimo"],["f360pt","Por ponto"],["f360lim","Pontos na faixa cheia"],["f360exc","Por ponto excedente"]]],["Inspeção",[["if","Fotos: 1ª superfície"],["ifx","Fotos: superfície extra"],["iv","Vídeo: 1ª superfície"],["ivx","Vídeo: superfície extra"],["icm","Vídeo no combo (fração)"]]],["Acompanhamento (por visita)",[["ab","Material bruto"],["af","Fotos editadas"],["av","Fotos + vídeo"]]],["Mapeamento",[["mmin","Mínimo"],["mha","Por hectare"],["mlim","Hectares na faixa cheia"],["mexc","Por hectare excedente"],["mdt","Adicional MDT/curvas (fração)"]]],["Urgência",[["uf1","Fotos: 24h"],["uf2","Fotos: mesmo dia"],["uv1","Vídeo: 24h"],["uv2","Vídeo: mesmo dia"]]],["Logística e faixas",[["kmlim","KM livre (ida+volta)"],["gas","Gasolina R$/L"],["cons","Consumo km/L"],["mlogp","Margem logística (fração)"],["tmin","Competitivo (x Justo)"],["ttop","Valorizado (x Justo)"]]]];
 const $=id=>document.getElementById(id);
 let P={...DEF};try{Object.assign(P,JSON.parse(localStorage.getItem("vetreP")||"{}"))}catch(e){}
 const norm=o=>JSON.stringify([...Object.keys(DEF),"doc","pix"].map(k=>o[k]??null));
@@ -226,7 +228,7 @@ async function flush(){wTimer=null;if(wBusy){wTimer=setTimeout(flush,400);return
 const n=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
 const brl=v=>"R$ "+(isFinite(v)?v:0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const brl0=v=>"R$ "+Math.round(v).toLocaleString("pt-BR");
-const SV=[["evento","Evento / cobertura","shows, festas, cobertura simples"],["foto","Fotografia aérea","imóveis, terrenos, institucional"],["film","Filmagem aérea","vídeo institucional e de venda"],["f360","Foto 360°","construtoras, por pontos"],["ins","Inspeção técnica","coberturas, fachadas, estruturas"],["acp","Acompanhamento de obra","por visitas, contrato mensal"],["map","Mapeamento","ortomosaico por hectare"]];
+const SV=[["evento","Evento / cobertura","shows, festas, cobertura simples"],["foto","Fotografia aérea","imóveis, terrenos, institucional"],["film","Filmagem aérea","vídeo institucional e de venda"],["pac","Pacote imóvel","corretor e imobiliária, 1 imóvel"],["f360","Foto 360°","construtoras, por pontos"],["ins","Inspeção técnica","coberturas, fachadas, estruturas"],["acp","Acompanhamento de obra","por visitas, contrato mensal"],["map","Mapeamento","ortomosaico por hectare"]];
 const S={svc:{ins:true},dur:"d1",evid:"0",efot:"0",fach:"uma",ient:"foto",aent:"af",prazo:"p",tier:"j"};
 $("svc").innerHTML=SV.map(([k,t,s])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="false"><b>${t}</b><small>${s}</small></button>`).join("");
 const seg=(id,key,opts)=>{$(id).innerHTML=opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="false">${t}</button>`).join("");$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S[key]=b.dataset.v;calc()}};
@@ -246,6 +248,7 @@ function compute(){
  const caps=[["evento","Evento / cobertura"],["foto","Fotografia aérea"],["film","Filmagem aérea"]].filter(([k])=>sv[k]).map(([k,l])=>({l,b:P[k]})).sort((a,b)=>b.b-a.b);
  if(caps.length){let s=0;caps.forEach((c,i)=>{const v=i?c.b*P.combo:c.b;s+=v;L.push([c.l+(i?` (${Math.round(P.combo*100)}%)`:""),v])});const m=P[S.dur]||1;if(m!==1){L.push([`Duração (${m}x)`,s*m-s]);s*=m}t+=s}
  const vidOn=sv.film||sv.evento,fotOn=sv.foto||sv.evento||sv.ins;
+ if(sv.pac){const q=Math.max(1,Math.round(n("pacq")));const v=q*P.pac;L.push([`Pacote imóvel (${q} ${q>1?"imóveis":"imóvel"})`,v,null,"pac"]);const d=vol(q);if(d)L.push([`Desconto volume (${Math.round(d*100)}%)`,-v*d]);t+=v*(1-d)}
  if(sv.f360){const p=Math.max(1,Math.round(n("pts")));const v=p<=P.f360lim?Math.max(p*P.f360pt,P.f360min):P.f360lim*P.f360pt+(p-P.f360lim)*P.f360exc;L.push([`Foto 360° (${p} pontos)`,v]);t+=v}
  if(sv.acp){const q=Math.max(1,Math.round(n("vis")));const v=q*P[S.aent];L.push([`Acompanhamento (${q} visitas)`,v]);const d=vol(q);if(d)L.push([`Desconto volume (${Math.round(d*100)}%)`,-v*d]);t+=v*(1-d)}
  if(sv.ins){const s=surf();const f=P.if+P.ifx*(s-1),vv=P.iv+P.ivx*(s-1);const v=S.ient==="video"?vv:S.ient==="combo"?f+vv*P.icm:f;L.push([`Inspeção técnica (${s} superfície${s>1?"s":""})`,v]);t+=v;rep=LAUDO_ON?Math.max(0,n("laudo")):0}
@@ -254,19 +257,19 @@ function compute(){
   else{let v=h<=P.mlim?Math.max(h*P.mha,P.mmin):Math.max(P.mlim*P.mha+(h-P.mlim)*P.mexc,P.mmin);L.push([`Mapeamento (${h.toLocaleString("pt-BR")} ha)`,v]);t+=v;if($("mdt").checked){L.push(["MDT, MDS e curvas",v*P.mdt]);t+=v*P.mdt}}}
  const ev=vidOn&&S.evid!=="0"?P[S.evid]:0;if(ev){L.push(["Edição de vídeo",ev]);t+=ev}
  const mf=fotOn&&/^m/.test(S.efot)?P[S.efot]:0;if(mf){const q=Math.max(1,Math.round(n("qf")));const v=mf*q,d=vol(q);L.push([`Manipulação de fotos (${q})`,v]);if(d)L.push([`Desconto volume (${Math.round(d*100)}%)`,-v*d]);t+=v*(1-d)}
- let urg=null;if(S.prazo!=="p"){const u=ev?P["uv"+S.prazo]:mf?P["uf"+S.prazo]:0;if(u){L.push(["Urgência",u]);t+=u;urg=S.prazo}}
+ let urg=null;if(S.prazo!=="p"){const u=(ev||sv.pac)?P["uv"+S.prazo]:mf?P["uf"+S.prazo]:0;if(u){L.push(["Urgência",u]);t+=u;urg=S.prazo}}
  const km=n("km"),gas=n("gas"),cons=n("cons")||1;const comb=km>P.kmlim?km/cons*gas:0,ext=n("ped")+n("ali")+n("hos");let lg=comb+ext;if(lg>0&&$("mlog").checked)lg*=1+P.mlogp;if(lg>0){L.push(["Logística",lg]);t+=lg}
  if(rep)L.push(["Laudo de engenheiro (repasse)",rep]);
- return{L,sc,ev,urg,j:t+rep,c:t*P.tmin+rep,v:t*P.ttop+rep}}
+ return{L,sc,ev,urg,pac:!!sv.pac,j:t+rep,c:t*P.tmin+rep,v:t*P.ttop+rep}}
 /* prazo que vai para a proposta: 48h padrão, 3 dias com edição de vídeo, 5 dias úteis em mapeamento sob consulta */
-const prazoTxt=()=>R.sc?"Até 5 dias úteis após o voo":R.urg==="1"?"Até 24h após a captação":R.urg==="2"?"No mesmo dia da captação":R.ev?"Até 3 dias após a captação":"Até 48 horas após a captação";
+const prazoTxt=()=>R.sc?"Até 5 dias úteis após o voo":R.urg==="1"?"Até 24h após a captação":R.urg==="2"?"No mesmo dia da captação":R.ev||R.pac?"Até 3 dias após o voo":"Até 48 horas após o voo";
 let R;
 function calc(){
  document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",!!S.svc[b.dataset.k]));
  document.querySelectorAll(".seg").forEach(g=>{const key={dur:"dur",evid:"evid",efot:"efot",fach:"fach",ient:"ient",aent:"aent",prazo:"prazo"}[g.id];g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",S[key]===b.dataset.v))});
  const sv=S.svc,cap=sv.evento||sv.foto||sv.film;
  $("bx-cap").hidden=!(cap||sv.ins);$("dur").parentElement.hidden=!cap;$("bx-vid").hidden=!(sv.film||sv.evento);$("bx-fot").hidden=!(sv.foto||sv.evento||sv.ins);$("bx-qf").hidden=!/^m/.test(S.efot);
- $("bx-360").hidden=!sv.f360;$("bx-ins").hidden=!sv.ins;$("bx-acp").hidden=!sv.acp;$("bx-map").hidden=!sv.map;$("bx-fach").hidden=!/^p/.test($("itipo").value);
+ $("bx-pac").hidden=!sv.pac;$("bx-360").hidden=!sv.f360;$("bx-ins").hidden=!sv.ins;$("bx-acp").hidden=!sv.acp;$("bx-map").hidden=!sv.map;$("bx-fach").hidden=!/^p/.test($("itipo").value);
  $("loghint").textContent=`Combustível só entra acima de ${P.kmlim} km ida e volta (São Luís e entorno sem custo).`;
  R=compute();$("mapsc").hidden=!R.sc;$("prazoTxt").textContent=R.L.length?`Prazo na proposta: ${prazoTxt()}.`:"";
  const T=[["c","Competitivo",R.c],["j","Justo",R.j],["v","Valorizado",R.v]];const fm=v=>R.sc?"Sob consulta":brl0(v);
@@ -328,7 +331,7 @@ $("fP").addEventListener("submit",async e=>{e.preventDefault();
  const p={id:"p"+Date.now().toString(36),num:`VF-${ano}-${String(seq).padStart(3,"0")}`,criado:new Date().toISOString(),status:"enviada",
   cliente:$("pCli").value.trim(),contato:$("pCont").value.trim(),servico:$("pServ").value.trim(),local:$("pLocal").value.trim(),data:$("pData").value,validade:Math.max(1,n("pVal")),
   pagamento:$("pPag").value,prazo:$("pPrazo").value.trim(),obs:$("pObs").value.trim(),faixa:R.sc?"Sob consulta":TN[S.tier],valor:R.sc?Math.round(n("pValor")*100)/100:Math.round({c:R.c,j:R.j,v:R.v}[S.tier]*100)/100,
-  itens:R.L.filter(l=>l[1]>0||l[2]).map(l=>l[0])};
+  itens:R.L.filter(l=>l[1]>0||l[2]).flatMap(l=>l[3]==="pac"?[l[0],"Fotos aéreas do imóvel em alta resolução, com correção de cor","Vídeo curto editado, pronto para o anúncio"]:[l[0]])};
  try{await put(p);await baixar(pdfProposta(p),`Proposta ${p.num} ${p.cliente}.pdf`,"pMsg");}catch(err){$("pMsg").textContent="Não foi possível salvar: "+(err?.message||err);$("pMsg").hidden=false}});
 
 function renderList(){
