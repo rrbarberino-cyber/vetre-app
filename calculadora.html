@@ -260,7 +260,8 @@ function compute(){
  let urg=null;if(S.prazo!=="p"){const u=(ev||sv.pac)?P["uv"+S.prazo]:mf?P["uf"+S.prazo]:0;if(u){L.push(["Urgência",u]);t+=u;urg=S.prazo}}
  const km=n("km"),gas=n("gas"),cons=n("cons")||1;const comb=km>P.kmlim?km/cons*gas:0,ext=n("ped")+n("ali")+n("hos");let lg=comb+ext;if(lg>0&&$("mlog").checked)lg*=1+P.mlogp;if(lg>0){L.push(["Logística",lg]);t+=lg}
  if(rep)L.push(["Laudo de engenheiro (repasse)",rep]);
- return{L,sc,ev,urg,pac:!!sv.pac,j:t+rep,c:t*P.tmin+rep,v:t*P.ttop+rep}}
+ const serv=t-lg; /* fator Competitivo/Valorizado só no serviço; logística fica fora (decisão 34) */
+ return{L,sc,ev,urg,pac:!!sv.pac,j:t+rep,c:serv*P.tmin+lg+rep,v:serv*P.ttop+lg+rep}}
 /* prazo que vai para a proposta: 48h padrão, 3 dias com edição de vídeo, 5 dias úteis em mapeamento sob consulta */
 const prazoTxt=()=>R.sc?"Até 5 dias úteis após o voo":R.urg==="1"?"Até 24h após a captação":R.urg==="2"?"No mesmo dia da captação":R.ev||R.pac?"Até 3 dias após o voo":"Até 48 horas após o voo";
 let R;
